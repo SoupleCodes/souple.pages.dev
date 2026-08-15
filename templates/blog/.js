@@ -14,6 +14,13 @@ export async function renderBlog(data, tmz) {
     const response = new Response(html)
 
     return new HTMLRewriter()
+        .on('.box', {
+            element(el) {
+                if (data.id%2) {
+                    el.setAttribute("class", "box blue")
+                }
+            }
+        })
         .on('.entry-content p', {
             element(el) {
                 el.setInnerContent(

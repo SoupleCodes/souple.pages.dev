@@ -79,11 +79,27 @@ iframe {
   color: #a44867;
 }
 .box.green { background: #8FBC8F }
-.box.grey { background: #9c9c9c }
-.box.pink { background: #ff3d7f }
 .green ::selection {
   background: white;
   color: darkseagreen;
+}
+
+.box.grey { background: #9c9c9c }
+.grey ::selection {
+  background: white;
+  color: #9c9c9c;
+}
+
+.box.pink { background: #ff3d7f }
+.pink ::selection {
+  background: white;
+  color: #ff3d7f;
+}
+
+.box.blue { background: #5f9ea0 }
+.blue ::selection {
+  background: white;
+  color: #5f9ea0;
 }
 
 

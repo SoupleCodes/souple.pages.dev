@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "pages": "npx wrangler pages dev ./public",
-    "deploy": "wrangler deploy",
+    "db-deploy": "wrangler deploy",
     "pages-deploy": "npx wrangler pages deploy ./public --commit-dirty=true",
     "dev": "wrangler dev --port 8787",
     "start": "wrangler dev",

@@ -64,19 +64,20 @@ app
   })
   .post("/blog", async (c) => {
     try {
-      const { content } = await c.req.json()
+      const { title, content, category } = await c.req.json()
+      console.log(title, content, category)
 
-      if (!content) {
+      if (!content || !title || !category) {
         return c.json({
-          message: "Missing content",
+          message: "Missing content, title, or category",
           error: true,
           status: 400
         })
       }
       
       const new_date = new Date().toISOString()
-      const { success } = await c.env.DB.prepare("INSERT INTO blogs (content, created_at) VALUES (?, ?)")
-        .bind(content, new_date)
+      const { success } = await c.env.DB.prepare("INSERT INTO blogs (title, category, content, created_at) VALUES (?, ?, ?, ?)")
+        .bind(title, category, content, new_date)
         .run()
       if (success) {
         return c.json({
@@ -97,6 +98,31 @@ app
           status: 500
       })
     }
+  })
+
+  // Views
+  .get('/views', async (c) => {
+    try {
+      const { results } = await c.env.DB.prepare('SELECT COUNT(*) as views FROM page_views').run()
+      return c.json({
+        views: results[0].views
+      })
+    } catch (err) {
+      console.error(err)
+    }
+  })
+  .post("/view", async (c) => {
+    const { page } = await c.req.json()
+
+      try {
+        await c.env.DB.prepare("INSERT INTO page_views (page, time) VALUES (?, ?)")
+        .bind(page || 'index', new Date().toISOString())
+        .run()
+
+        return c.text('Success!')
+      } catch (err) {
+        console.log(err)
+      }
   })
 
 

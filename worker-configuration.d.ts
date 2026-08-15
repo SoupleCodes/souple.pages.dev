@@ -15,6 +15,7 @@ type Bindings = {
     DB: D1Database;
     JWT_SECRET: string;
     DEV_MODE: boolean;
+    LOCAL: boolean;
 }
 
 // Begin runtime types

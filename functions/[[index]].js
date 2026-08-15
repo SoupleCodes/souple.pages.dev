@@ -3,7 +3,7 @@ import { renderBlog } from '../templates/blog/.js'
 
 export async function httpFetch(env, route, method, body, responseType) {
     let link
-    if (env && env.DEV_MODE && env.DEV_MODE==true) {
+    if (env && env.LOCAL && (env.LOCAL==true)) {
         link = 'http://localhost:8787'
     } else {
         link = 'https://db.souple.workers.dev'
@@ -38,6 +38,7 @@ export async function onRequest(context) {
     const path = context.functionPath
     const rewriter = new HTMLRewriter()
     const timezone = request.cf.timezone
+    const searchParams = new URLSearchParams(request.url)
 
     String.prototype.startsWith = function( str ){
         return ( this.indexOf( str ) === 0 );
@@ -46,18 +47,17 @@ export async function onRequest(context) {
     if (path) {
         switch(true) {
             case path.startsWith('/api/comment/create'):
-                let data = await request.formData()
                 let result = await httpFetch(env, '/comment', 'POST', {
-                    author: data.get('name'),
-                    website: data.get('url'),
-                    message: data.get('message')
+                    author: searchParams.get('name'),
+                    website: searchParams.get('url'),
+                    message: searchParams.get('message')
                 }, 'json')
 
                 console.log(result)
                 if (result.error && (result.error==true)) {
                     return new Response('error', {headers: {'Content-Type': 'text/html'}})
                 }
-                return new Response(await renderComment(result.data, timezone), {headers: {'Content-Type': 'text/html'}})
+                return new Response(await renderComment(result.data, timezone, 1), {headers: {'Content-Type': 'text/html'}})
                 break;
             case path.startsWith('/api/blog/create'):
                 if (!( env && env.DEV_MODE )) {
@@ -66,22 +66,36 @@ export async function onRequest(context) {
 
                 let blogData = await request.formData()
                 let blogCreateResult = await httpFetch(env, '/blog', 'POST', {
+                    title: blogData.get('title'),
                     content: blogData.get('blog-content'),
+                    category: blogData.get('category'),
                 }, 'json')
                 console.log(blogCreateResult)
 
                 return new Response('Successfully created blog', {headers: {'Content-Type': 'text/html'}})
                 break;
-            default:
+            case path == '/':
                 let comments = await httpFetch(env, '/comments', 'GET', null, 'json')
                 let blogs = await httpFetch(env, '/blogs', 'GET', null, 'json')
+                let views = await httpFetch(env, '/views', 'GET', null, 'json')
+
+                await httpFetch(env, '/view', 'POST', { 
+                    page: 'index' 
+                }, 'text')
 
                 rewriter
-                    .on('#guestbook-comments', {
+                    .on('.view-count', {
+                        element(el) {
+                            console.log(views)
+                            el.setInnerContent(views.views)
+                        }
+                    })
+                    .on('#comments', {
                         async element(el) {
                             for (let i = 0; i < comments.length; i++) {
                                 var c = comments[i]
-                                el.append(await renderComment(c, timezone), { html: true, contentOptions: 'after' })
+                                el.prepend(await renderComment(c, timezone, i), 
+                                { html: true })
                             }
 
                         }
@@ -93,14 +107,12 @@ export async function onRequest(context) {
                                 el.prepend(await renderBlog(b, timezone), { html: true, contentOptions: 'after' })
                             }
 
-                        }
-                    })
-                    .on('#tabs-content .tab-blog', {
-                        element(el) {
                             if (( env && env.DEV_MODE )) {
                                 el.append(`<br><form action="/api/blog/create" method="post" autocomplete="off" onsubmit="window.location.href='/'"> 
                                                 <label for="blog-content">Submit:</label><br>
-                                                <textarea id="blog-content" name="blog-content" rows="6" cols="40" required=""></textarea><br>
+                                                <input id="title" name="title" placeholder="title"><br>
+                                                <input id="category" name="category" placeholder="category"><br>
+                                                <textarea id="blog-content" name="blog-content" rows="6" cols="40" required="" style="width: 100%;"></textarea><br>
 
                                                 <button type="submit">Submit</button>
                                             </form>`

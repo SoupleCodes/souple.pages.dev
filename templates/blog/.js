@@ -14,7 +14,7 @@ export async function renderBlog(data, tmz) {
     const response = new Response(html)
 
     return new HTMLRewriter()
-        .on('.blog-content', {
+        .on('.entry-content p', {
             element(el) {
                 el.setInnerContent(
                     deHTML(
@@ -25,21 +25,16 @@ export async function renderBlog(data, tmz) {
                 )
             }
         })
-        .on('.blog-date', {
+        .on('.entry-title', {
             element(el) {
-                el.append( (new Date(data.created_at).toLocaleDateString([], { 
-                    month: '2-digit', 
-                    day: '2-digit', 
-                    year: '2-digit', 
-                    timeZone: tmz 
-                }) ).replaceAll('/', '.'), { contentOptions: 'after' })
+                el.setInnerContent(data.title)
             }
         })
-        .on('.blog-date-time', {
+        .on('.entry-info', {
             element(el) {
                 var temp = new Date(data.created_at).toLocaleTimeString([], { timeZone: tmz }).split(' ')
                 var temp2 = temp[0].split(':')
-                el.append(temp2[0] + ':' + temp2[1] + ' ' + temp[1].toLowerCase(), { contentOptions: 'after' })
+                el.setInnerContent('Filed under ' + data.category + ' ~ ' + temp2[0] + ':' + temp2[1] + ' ' + temp[1].toLowerCase(), { contentOptions: 'after' })
             }
         })
         .transform(response).text()

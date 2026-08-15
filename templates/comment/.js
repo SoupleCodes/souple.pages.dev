@@ -1,23 +1,38 @@
 import html from "../comment/.html";
 
-export async function renderComment(data, tmz) {
+export async function renderComment(data, tmz, i) {
     const response = new Response(html)
 
     return new HTMLRewriter()
-        .on('.message', {
+        .on('.comment', {
+            element(el) {
+                if (i%2) {
+                    el.setAttribute("class","comment white")
+                }
+            }
+        })
+        .on('.comment-content', {
             element(el) {
                 el.setInnerContent(data.message)
             }
         })
-        .on('.metadata a', {
+        .on('.comment-author-wrapper', {
             element(el) {
                 el.setAttribute("href", data.website)
-                el.setInnerContent(data.author)
             }
         })
-        .on('.metadata', {
+        .on('.comment-author', {
             element(el) {
-                el.append(' | ' + new Date(data.created_at).toLocaleString([], { timeZone: tmz }), { contentOptions: 'after' })
+                el.setInnerContent(data.author + ": ")
+            }
+        })
+        .on('.comment-date', {
+            element(el) {
+                el.append(
+                    new Date(data.created_at).toLocaleString([], 
+                        { timeZone: tmz }), 
+                    { contentOptions: 'after' }
+                )
             }
         })
         .transform(response).text()

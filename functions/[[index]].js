@@ -15,7 +15,7 @@ import api from '../pages_routes/api.ts'
 
 export async function httpFetch(env, route, method, body, responseType) {
     let link
-    if (1==1) {
+    if (1==2) {
         link = 'http://localhost:8787'
     } else {
         link = 'https://db.souple.workers.dev'

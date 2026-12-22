@@ -190,10 +190,6 @@ hr {
   border: 1px dotted #5D5D5D;
   margin: 16px;
 }
-.comment.white {
-  background: white;
-  color: #ff3d7f;
-}
 .comment-date {
   margin-left: auto;
   display: table;
@@ -237,7 +233,7 @@ hr {
   text-align: center;
   padding: 9px;
   margin-right: 10px;
-  width: 60px;
+  min-width: 60px;
   height: 72px;
 }
 .date > div { line-height: 1 }

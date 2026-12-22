@@ -8,7 +8,7 @@ app
   // Comments
   .get('/comments', async (c) => {
     try {
-      const { results } = await c.env.DB.prepare('SELECT * FROM comments').run()
+      const { results } = await c.env.DB.prepare('SELECT * FROM comments ORDER BY created_at DESC').run()
       return c.json(results)
     } catch (err) {
       console.error(err)

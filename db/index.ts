@@ -16,7 +16,8 @@ app
   })
 	.post("/comment", async (c) => {
     try {
-      const { author, website, message } = await c.req.json()
+      const { author, url, message } = await c.req.json()
+      console.log(author, url, message)
 
       if (!author || !message) {
         return c.json({
@@ -28,14 +29,14 @@ app
       
       const new_date = new Date().toISOString()
       const { success } = await c.env.DB.prepare("INSERT INTO comments (author, website, message, created_at) VALUES (?, ?, ?, ?)")
-        .bind(author, website, message, new_date)
+        .bind(author, url, message, new_date)
         .run()
       if (success) {
         return c.json({
           message: "Successfully created comment!",
           data: {
             author, 
-            website, 
+            url, 
             message,
             created_at: new_date
           },
@@ -53,11 +54,21 @@ app
     }
   })
 
+  
   // Blog-related shenanigans
   .get('/blogs', async (c) => {
     try {
-      const { results } = await c.env.DB.prepare('SELECT * FROM blogs').run()
+      const { results } = await c.env.DB.prepare('SELECT * FROM blogs ORDER BY created_at DESC').run()
       return c.json(results)
+    } catch (err) {
+      console.error(err)
+    }
+  })
+  .get('/blog/:id', async (c) => {
+    try {
+      const id = c.req.param('id')
+      const { results } = await c.env.DB.prepare('SELECT * FROM blogs WHERE id = ?').bind(id).run()
+      return c.json(results[0])
     } catch (err) {
       console.error(err)
     }
@@ -99,6 +110,15 @@ app
       })
     }
   })
+  .get('/latest/blog', async (c) => {
+    try {
+      const result = await c.env.DB.prepare('SELECT * FROM blogs ORDER BY created_at DESC').first()
+      return c.json(result)
+    } catch (err) {
+      console.error(err)
+    }
+  })
+
 
   // Views
   .get('/views', async (c) => {

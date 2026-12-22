@@ -16,13 +16,15 @@ function updateComments() {
 }
 
 document.addEventListener("DOMContentLoaded", function(){
-    document.all['comment-submit'].addEventListener("click", function(e) {
+    var cSubmit = document.all['comment-submit']
+    if (cSubmit) {
+        cSubmit.addEventListener("click", function(e) {
         e.preventDefault()
 
         var url = '/api/comment/create'
         var commentsEl = document.all['comments']
         var messageEl = document.all['message']
-        url += '&name=' + document.all['username'].value
+        url += '?author=' + document.all['username'].value
         url += '&url=' + escape(document.all['url'].value)
         url += '&message=' + escape(messageEl.value)
 
@@ -41,7 +43,27 @@ document.addEventListener("DOMContentLoaded", function(){
             }
 
             messageEl.value = ''
+            })
         })
+    }
+
+    var contentCol = document.getElementById('content-column')
+    if (contentCol) {
+        contentCol.addEventListener("click", function(e) {
+        var targ = e.target
+        if (!targ.classList.contains('box')) { return null }
+        
+        if (targ.classList.contains('curr')) {
+            targ.classList.remove('curr')
+            return null
+        }
+
+        var children = contentCol.children
+        for (let i = 0; i < children.length; i++) {
+            children[i].classList.remove('curr')
+        }
+        targ.classList.add('curr')
     })
+    }
 
 })

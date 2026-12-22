@@ -6,16 +6,18 @@
     "pages": "npx wrangler pages dev ./public",
     "db-deploy": "wrangler deploy",
     "pages-deploy": "npx wrangler pages deploy ./public --commit-dirty=true",
-    "dev": "wrangler dev --port 8787",
+    "db": "wrangler dev --port 8787",
     "start": "wrangler dev",
     "tail": "wrangler tail",
     "test": "vitest",
-    "schema-local": "npx wrangler d1 execute souple --local --file ./schema.sql",
-    "schema-global": "npx wrangler d1 execute souple --remote --file ./schema.sql"
+    "schema-local": "npx wrangler d1 execute souple --local --file ./_schema.sql",
+    "schema-global": "npx wrangler d1 execute souple --remote --file ./_schema.sql",
+    "schema-newchanges": "npx wrangler d1 execute souple --local --file ./_newchanges.sql",
+    "schema-newchanges-global": "npx wrangler d1 execute souple --remote --file ./_newchanges.sql"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.12.4",
-    "hono": "^4.12.27",
+    "hono": "^4.13.18",
     "vitest": "~3.2.0"
   },
   "dependencies": {

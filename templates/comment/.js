@@ -1,5 +1,15 @@
 import html from "../comment/.html";
 
+// De-html-ifying text
+function deHTML(t) {
+    if (!t) {
+        return '';
+    }
+    t = t.replaceAll("&", "&gt;")
+    t = t.replaceAll("<", "&lt;")
+    return t
+}
+
 export async function renderComment(data, tmz, i) {
     const response = new Response(html)
 
@@ -13,7 +23,7 @@ export async function renderComment(data, tmz, i) {
         })
         .on('.comment-content', {
             element(el) {
-                el.setInnerContent(data.message)
+                el.setInnerContent(deHTML(data.message))
             }
         })
         .on('.comment-author-wrapper', {

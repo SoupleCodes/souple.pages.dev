@@ -28,7 +28,11 @@ export async function renderComment(data, tmz, i) {
         })
         .on('.comment-author-wrapper', {
             element(el) {
-                el.setAttribute("href", data.website)
+                let w = data.website
+                if (!w.includes('@') && !w.startsWith('https://')) {
+                    w = 'https://' + w
+                }
+                el.setAttribute("href", w)
             }
         })
         .on('.comment-author', {

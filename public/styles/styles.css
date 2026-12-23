@@ -21,7 +21,7 @@ body {
   background: #1F1F1F;
   font-family: "News Cycle", sans-serif;
 }
-input {
+input, textarea {
   max-width: 100%;
   width: 100%;
   border: transparent;
@@ -159,26 +159,8 @@ hr {
 
 
 
-/* Chat box */
-#chatbox-form {
-  margin: 10px 0px;
-}
-#chatbox .box-title {
-  margin: 0px 0px 12px 0px
-}
-#chatbox button {
-  border-radius: 0px;
-  border: 1px solid white;
-  height: 22px;
-  background: #ff3d7f;
-  color: white;
-}
-#chatbox button:hover {
-  background: white;
-  color: #ff3d7f
-}
-#chatbox input {
-  color: #ff3d7f 
+.buttons img {
+  image-rendering: crisp-edges;
 }
 
 #comments { width: 100%;}

@@ -8,7 +8,6 @@
         "/sfx/*",
         "/js/*",
         "/styles/*",
-        "/favicon.ico",
-        "/default.cur"
+        "/favicon.png"
     ]
 }
